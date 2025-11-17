@@ -134,4 +134,25 @@ class GoogleCalendarService {
       throw new Error(`Failed to delete Google Calendar event: ${error.message}`);
     }
   }
+
+  // Refresh access token using refresh token
+  async refreshTokens(refreshToken) {
+    try {
+      this.oauth2Client.setCredentials({
+        refresh_token: refreshToken
+      });
+
+      const { credentials } = await this.oauth2Client.refreshAccessToken();
+
+      return {
+        access_token: credentials.access_token,
+        refresh_token: credentials.refresh_token || refreshToken,
+        expires_at: new Date(Date.now() + credentials.expiry_date)
+      };
+    } catch (error) {
+      throw new Error(`Failed to refresh Google Calendar tokens: ${error.message}`);
+    }
+  }
 }
+
+module.exports = GoogleCalendarService;

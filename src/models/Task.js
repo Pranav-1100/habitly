@@ -97,6 +97,26 @@ class TaskModel {
       );
     });
   }
+
+  static async findUpcoming(hours) {
+    return new Promise((resolve, reject) => {
+      db.all(
+        `SELECT t.*, u.email, u.username
+         FROM tasks t
+         JOIN users u ON t.user_id = u.id
+         WHERE t.completed = 0
+         AND t.due_date IS NOT NULL
+         AND datetime(t.due_date) <= datetime('now', '+' || ? || ' hours')
+         AND datetime(t.due_date) >= datetime('now')
+         ORDER BY t.due_date ASC`,
+        [hours],
+        (err, tasks) => {
+          if (err) reject(err);
+          resolve(tasks || []);
+        }
+      );
+    });
+  }
 }
 
 module.exports = TaskModel;

@@ -112,5 +112,32 @@ class MicrosoftCalendarService {
       throw new Error(`Failed to delete Microsoft Calendar event: ${error.message}`);
     }
   }
+
+  // Refresh access token using refresh token
+  async refreshTokens(refreshToken) {
+    try {
+      const axios = require('axios');
+      const params = new URLSearchParams();
+      params.append('client_id', process.env.MICROSOFT_CLIENT_ID);
+      params.append('client_secret', process.env.MICROSOFT_CLIENT_SECRET);
+      params.append('refresh_token', refreshToken);
+      params.append('grant_type', 'refresh_token');
+
+      const response = await axios.post(
+        'https://login.microsoftonline.com/common/oauth2/v2.0/token',
+        params
+      );
+
+      return {
+        access_token: response.data.access_token,
+        refresh_token: response.data.refresh_token || refreshToken,
+        expires_at: new Date(Date.now() + response.data.expires_in * 1000)
+      };
+    } catch (error) {
+      throw new Error(`Failed to refresh Microsoft Calendar tokens: ${error.message}`);
+    }
+  }
 }
+
+module.exports = MicrosoftCalendarService;
 

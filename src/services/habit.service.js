@@ -63,23 +63,6 @@ class HabitService {
     return result;
   }
 
-  static async updateStreak(id, user_id, completed) {
-    const habit = await HabitModel.findById(id, user_id);
-    if (!habit) {
-      throw new Error('Habit not found');
-    }
-
-    let newStreak = habit.streak;
-    if (completed) {
-      newStreak += 1;
-    } else {
-      newStreak = 0; // Reset streak if habit is broken
-    }
-
-    await HabitModel.updateStreak(id, user_id, newStreak);
-    return { streak: newStreak };
-  }
-
   static validateFrequency(frequency) {
     const validFrequencies = ['daily', 'weekly', 'custom'];
     if (!validFrequencies.includes(frequency)) {

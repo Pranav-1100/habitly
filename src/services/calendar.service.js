@@ -206,6 +206,114 @@ class CalendarService {
       throw new Error(`Failed to import calendar events: ${error.message}`);
     }
   }
+
+  // Sync calendar events (both import and export)
+  static async syncCalendarEvents(userId) {
+    try {
+      const HabitModel = require('../models/Habit');
+      const TaskModel = require('../models/Task');
+
+      const [habits, tasks] = await Promise.all([
+        HabitModel.findAll(userId),
+        TaskModel.findAll(userId, { completed: false })
+      ]);
+
+      await Promise.all([
+        this.syncToCalendar(userId, habits, 'habit'),
+        this.syncToCalendar(userId, tasks, 'task')
+      ]);
+
+      return { success: true, message: 'Calendar synchronized successfully' };
+    } catch (error) {
+      throw new Error(`Calendar sync failed: ${error.message}`);
+    }
+  }
+
+  // Get upcoming calendar events
+  static async getUpcomingEvents(userId, days = 7) {
+    try {
+      const calendarSync = await CalendarModel.getCalendarSync(userId);
+      if (!calendarSync) {
+        return { events: [] };
+      }
+
+      const calendarService = this.getCalendarService(
+        calendarSync.provider,
+        {
+          access_token: calendarSync.access_token,
+          refresh_token: calendarSync.refresh_token
+        }
+      );
+
+      const startDate = new Date();
+      const endDate = new Date();
+      endDate.setDate(endDate.getDate() + days);
+
+      const events = await calendarService.listEvents(startDate);
+
+      // Filter events within the date range
+      const filteredEvents = events.filter(event => {
+        const eventDate = new Date(event.startTime);
+        return eventDate >= startDate && eventDate <= endDate;
+      });
+
+      return { events: filteredEvents };
+    } catch (error) {
+      throw new Error(`Failed to get upcoming events: ${error.message}`);
+    }
+  }
+
+  // Export specific items to calendar
+  static async exportToCalendar(userId, data) {
+    try {
+      const { type, items } = data;
+
+      if (!type || !items || !Array.isArray(items)) {
+        throw new Error('Invalid export data format');
+      }
+
+      await this.syncToCalendar(userId, items, type);
+
+      return {
+        success: true,
+        message: `${items.length} ${type}(s) exported to calendar`
+      };
+    } catch (error) {
+      throw new Error(`Export to calendar failed: ${error.message}`);
+    }
+  }
+
+  // Get connected calendars
+  static async getConnectedCalendars(userId) {
+    try {
+      const calendarSync = await CalendarModel.getCalendarSync(userId);
+
+      if (!calendarSync) {
+        return { connected: [], hasCalendar: false };
+      }
+
+      return {
+        connected: [{
+          provider: calendarSync.provider,
+          connectedAt: calendarSync.created_at,
+          lastSynced: calendarSync.updated_at
+        }],
+        hasCalendar: true
+      };
+    } catch (error) {
+      throw new Error(`Failed to get connected calendars: ${error.message}`);
+    }
+  }
+
+  // Disconnect calendar
+  static async disconnectCalendar(userId, provider) {
+    try {
+      await CalendarModel.disconnectCalendar(userId, provider);
+      return { success: true, message: `${provider} calendar disconnected` };
+    } catch (error) {
+      throw new Error(`Failed to disconnect calendar: ${error.message}`);
+    }
+  }
 }
 
 module.exports = CalendarService;

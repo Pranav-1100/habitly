@@ -32,6 +32,21 @@ class UserModel {
       });
     });
   }
+
+  static async findAllWithCalendarSync() {
+    return new Promise((resolve, reject) => {
+      db.all(
+        `SELECT DISTINCT u.id, u.username, u.email
+         FROM users u
+         INNER JOIN calendar_sync cs ON u.id = cs.user_id`,
+        [],
+        (err, users) => {
+          if (err) reject(err);
+          resolve(users || []);
+        }
+      );
+    });
+  }
 }
 
 module.exports = UserModel;

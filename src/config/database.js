@@ -53,13 +53,62 @@ class Database {
         points INTEGER DEFAULT 0,
         earned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users (id)
-      )`
+      )`,
+      `CREATE TABLE IF NOT EXISTS habit_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        habit_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        completed BOOLEAN DEFAULT 0,
+        date DATE NOT NULL,
+        notes TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (habit_id) REFERENCES habits (id) ON DELETE CASCADE,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+      )`,
+      `CREATE TABLE IF NOT EXISTS calendar_sync (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL UNIQUE,
+        provider TEXT NOT NULL CHECK(provider IN ('google', 'microsoft')),
+        access_token TEXT NOT NULL,
+        refresh_token TEXT,
+        expires_at DATETIME NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+      )`,
+      `CREATE TABLE IF NOT EXISTS calendar_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        external_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT,
+        start_time DATETIME NOT NULL,
+        end_time DATETIME NOT NULL,
+        synced_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+      )`,
+      // Create indexes for better performance
+      `CREATE INDEX IF NOT EXISTS idx_habits_user_id ON habits(user_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_tasks_user_id ON tasks(user_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_tasks_due_date ON tasks(due_date)`,
+      `CREATE INDEX IF NOT EXISTS idx_tasks_completed ON tasks(completed)`,
+      `CREATE INDEX IF NOT EXISTS idx_rewards_user_id ON rewards(user_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_habit_logs_habit_id ON habit_logs(habit_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_habit_logs_user_id ON habit_logs(user_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_habit_logs_date ON habit_logs(date)`,
+      `CREATE INDEX IF NOT EXISTS idx_calendar_events_user_id ON calendar_events(user_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_calendar_events_start_time ON calendar_events(start_time)`
     ];
 
     this.db.serialize(() => {
       queries.forEach(query => {
-        this.db.run(query);
+        this.db.run(query, (err) => {
+          if (err) {
+            console.error('Error creating table/index:', err);
+          }
+        });
       });
+      console.log('Database tables and indexes initialized');
     });
   }
 

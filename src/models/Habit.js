@@ -93,6 +93,22 @@ class HabitModel {
       );
     });
   }
+
+  static async findAllDue() {
+    return new Promise((resolve, reject) => {
+      db.all(
+        `SELECT h.*, u.email, u.username
+         FROM habits h
+         JOIN users u ON h.user_id = u.id
+         WHERE h.frequency = 'daily'`,
+        [],
+        (err, habits) => {
+          if (err) reject(err);
+          resolve(habits || []);
+        }
+      );
+    });
+  }
 }
 
 module.exports = HabitModel;

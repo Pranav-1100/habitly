@@ -60,6 +60,7 @@ class App {
     apiRouter.use('/tasks', require('../routes/task.routes'));
     apiRouter.use('/rewards', require('../routes/reward.routes'));
     apiRouter.use('/calendar', require('../routes/calendar.routes'));
+    apiRouter.use('/analytics', require('../routes/analytics.routes'));
 
 
 
