@@ -55,12 +55,31 @@ class App {
     const apiRouter = express.Router();
     this.app.use('/api', apiRouter);
 
+    // Core routes
     apiRouter.use('/auth', require('../routes/auth.routes'));
     apiRouter.use('/habits', require('../routes/habit.routes'));
     apiRouter.use('/tasks', require('../routes/task.routes'));
     apiRouter.use('/rewards', require('../routes/reward.routes'));
     apiRouter.use('/calendar', require('../routes/calendar.routes'));
     apiRouter.use('/analytics', require('../routes/analytics.routes'));
+
+    // NEW FEATURES: Organization & Productivity
+    apiRouter.use('/templates', require('../routes/template.routes'));
+    apiRouter.use('/categories', require('../routes/category.routes'));
+    apiRouter.use('/tags', require('../routes/tag.routes'));
+    apiRouter.use('/subtasks', require('../routes/subtask.routes'));
+
+    // NEW FEATURES: Notes & Journal
+    apiRouter.use('/notes', require('../routes/note.routes'));
+    apiRouter.use('/journal', require('../routes/journal.routes'));
+
+    // NEW FEATURES: Time Tracking & Streaks
+    apiRouter.use('/time', require('../routes/timelog.routes'));
+    apiRouter.use('/freezes', require('../routes/freeze.routes'));
+
+    // NEW FEATURES: Custom Rewards & Export
+    apiRouter.use('/custom-rewards', require('../routes/custom-reward.routes'));
+    apiRouter.use('/export', require('../routes/export.routes'));
 
 
 
